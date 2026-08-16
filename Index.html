@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Red Button</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Sprachumschalter */
+
+    .language {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 10;
+    }
+
+    .language button {
+      border: 1px solid #444;
+      background: #111;
+      color: white;
+      padding: 8px 12px;
+      margin-left: 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .language button:hover {
+      background: #222;
+    }
+
+    .language .active {
+      border-color: red;
+    }
+
+    /* Hauptbereich */
+
+    .container {
+      text-align: center;
+    }
+
+    .title {
+      position: absolute;
+      top: 45px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 18px;
+      color: #777;
+      white-space: nowrap;
+    }
+
+    /* Roter Knopf */
+
+    .button-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #redButton {
+      width: 170px;
+      height: 170px;
+
+      border-radius: 50%;
+      border: 9px solid #650000;
+
+      background:
+        radial-gradient(
+          circle at 35% 30%,
+          #ff7777 0%,
+          #ff2222 25%,
+          #d00000 60%,
+          #800000 100%
+        );
+
+      box-shadow:
+        0 13px 0 #500000,
+        0 0 45px rgba(255, 0, 0, 0.45);
+
+      cursor: pointer;
+
+      transition:
+        transform 0.08s,
+        box-shadow 0.08s;
+    }
+
+    #redButton:hover {
+      box-shadow:
+        0 13px 0 #500000,
+        0 0 75px rgba(255, 0, 0, 0.75);
+    }
+
+    #redButton:active {
+      transform: translateY(10px);
+
+      box-shadow:
+        0 3px 0 #500000,
+        0 0 30px rgba(255, 0, 0, 0.5);
+    }
+
+    /* Text */
+
+    #message {
+      margin-top: 40px;
+      min-height: 30px;
+
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    #counter {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+
+      color: #555;
+      font-size: 14px;
+    }
+
+    /* Shake Animation */
+
+    .shake {
+      animation: shake 0.25s;
+    }
+
+    @keyframes shake {
+
+      0% {
+        transform: translateX(0);
+      }
+
+      25% {
+        transform: translateX(-8px);
+      }
+
+      50% {
+        transform: translateX(8px);
+      }
+
+      75% {
+        transform: translateX(-5px);
+      }
+
+      100% {
+        transform: translateX(0);
+      }
+    }
+
+    /* Handy */
+
+    @media (max-width: 500px) {
+
+      #redButton {
+        width: 140px;
+        height: 140px;
+      }
+
+      #message {
+        font-size: 18px;
+      }
+
+      .title {
+        font-size: 15px;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- Sprache -->
+
+  <div class="language">
+
+    <button id="deButton" class="active">
+      🇩🇪 DE
+    </button>
+
+    <button id="enButton">
+      🇬🇧 EN
+    </button>
+
+  </div>
+
+
+  <!-- Hauptseite -->
+
+  <div class="container">
+
+    <div class="title" id="title">
+      Du weißt, was du zu tun hast.
+    </div>
+
+
+    <div class="button-wrapper">
+
+      <button
+        id="redButton"
+        aria-label="Roter Knopf">
+      </button>
+
+    </div>
+
+
+    <div id="message">
+      NICHT DRÜCKEN.
+    </div>
+
+  </div>
+
+
+  <div id="counter">
+    Gedrückt: 0
+  </div>
+
+
+  <script>
+
+    /* =========================
+       SPRÜCHE
+    ========================= */
+
+    const germanMessages = [
+
+      "Ich habe doch gesagt: NICHT DRÜCKEN. 😂",
+
+      "Warum hast du gedrückt?",
+
+      "Du bist wirklich neugierig.",
+
+      "Das war unnötig.",
+
+      "Okay... noch einmal.",
+
+      "Ich sehe, was du machst.",
+
+      "Hör auf. 😂",
+
+      "Schon wieder?!",
+
+      "Der Knopf ist enttäuscht.",
+
+      "Letzte Warnung!",
+
+      "Du kannst einfach nicht aufhören.",
+
+      "Respekt. Irgendwie.",
+
+      "Noch einmal und es passiert etwas... vielleicht.",
+
+      "Du hast wirklich nichts Besseres zu tun. 😂",
+
+      "Der Knopf gewinnt immer.",
+
+      "Warum bist du noch hier?",
+
+      "Du bist jetzt offiziell ein Knopfdrücker.",
+
+      "Das eskaliert langsam.",
+
+      "Ich gebe auf.",
+
+      "Okay. Du hast gewonnen. 🏆"
+
+    ];
+
+
+    const englishMessages = [
+
+      "I said DON'T PRESS IT. 😂",
+
+      "Why did you press it?",
+
+      "You are really curious.",
+
+      "That was unnecessary.",
+
+      "Okay... one more time.",
+
+      "I see what you're doing.",
+
+      "Stop. 😂",
+
+      "Again?!",
+
+      "The button is disappointed.",
+
+      "Last warning!",
+
+      "You simply can't stop.",
+
+      "Respect. Somehow.",
+
+      "Press it again and something might happen... maybe.",
+
+      "You really have nothing better to do. 😂",
+
+      "The button always wins.",
+
+      "Why are you still here?",
+
+      "You are officially a button presser now.",
+
+      "This is getting out of hand.",
+
+      "I give up.",
+
+      "Okay. You win. 🏆"
+
+    ];
+
+
+    /* =========================
+       ELEMENTE
+    ========================= */
+
+    const button =
+      document.getElementById("redButton");
+
+    const message =
+      document.getElementById("message");
+
+    const counter =
+      document.getElementById("counter");
+
+    const title =
+      document.getElementById("title");
+
+    const deButton =
+      document.getElementById("deButton");
+
+    const enButton =
+      document.getElementById("enButton");
+
+
+    /* =========================
+       VARIABLEN
+    ========================= */
+
+    let clicks = 0;
+
+    let language = "de";
+
+
+    /* =========================
+       SPRACHE ÄNDERN
+    ========================= */
+
+    function setLanguage(newLanguage) {
+
+      language = newLanguage;
+
+      if (language === "de") {
+
+        title.textContent =
+          "Du weißt, was du zu tun hast.";
+
+        message.textContent =
+          "NICHT DRÜCKEN.";
+
+        counter.textContent =
+          "Gedrückt: " + clicks;
+
+        deButton.classList.add("active");
+
+        enButton.classList.remove("active");
+
+      }
+
+      else {
+
+        title.textContent =
+          "You know what you have to do.";
+
+        message.textContent =
+          "DO NOT PRESS.";
+
+        counter.textContent =
+          "Pressed: " + clicks;
+
+        enButton.classList.add("active");
+
+        deButton.classList.remove("active");
+
+      }
+
+    }
+
+
+    deButton.addEventListener(
+      "click",
+      () => setLanguage("de")
+    );
+
+
+    enButton.addEventListener(
+      "click",
+      () => setLanguage("en")
+    );
+
+
+    /* =========================
+       KNOPF
+    ========================= */
+
+    button.addEventListener("click", () => {
+
+      clicks++;
+
+
+      /* Klickzähler */
+
+      if (language === "de") {
+
+        counter.textContent =
+          "Gedrückt: " + clicks;
+
+      }
+
+      else {
+
+        counter.textContent =
+          "Pressed: " + clicks;
+
+      }
+
+
+      /* Lustiger Spruch */
+
+      const messages =
+        language === "de"
+          ? germanMessages
+          : englishMessages;
+
+
+      message.textContent =
+        messages[
+          (clicks - 1) % messages.length
+        ];
+
+
+      /* Seite wackeln */
+
+      document.body.classList.remove("shake");
+
+      void document.body.offsetWidth;
+
+      document.body.classList.add("shake");
+
+
+      /* Spezielle Nachrichten */
+
+      if (clicks === 10) {
+
+        message.textContent =
+          language === "de"
+            ? "10 MAL?! Du brauchst wirklich Hilfe. 😂"
+            : "10 TIMES?! You really need help. 😂";
+
+      }
+
+
+      if (clicks === 25) {
+
+        message.textContent =
+          language === "de"
+            ? "25 MAL?! Du hast eindeutig zu viel Zeit. 😂"
+            : "25 TIMES?! You clearly have too much time. 😂";
+
+      }
+
+
+      if (clicks === 50) {
+
+        message.textContent =
+          language === "de"
+            ? "50 MAL!!! Du bist eine Legende. 🏆"
+            : "50 TIMES!!! You are a legend. 🏆";
+
+      }
+
+    });
+
+  </script>
+
+</body>
+</html>
